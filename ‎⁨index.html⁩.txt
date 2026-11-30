@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تكريم الطالبات المنضبطات بالحضور | مدرسة ثانويه جحا</title>
+
+  <!-- تحميل Tailwind CSS للتصميم المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- تحميل مكتبة الاحتفال بالقصاصات الورقية -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- تحميل خطوط عربية أنيقة: رقعة أرف للخط الزخرفي، أميري للنصوص الكلاسيكية، وتجوال للوضوح -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* متغيرات لوحة الألوان الربيعية الهادئة المستوحاة من الصورة */
+    :root {
+      --bg-cream: #F6F3EE;
+      --bg-soft: #FAF7F2;
+      --light-pink: #F1C8CE;
+      --light-pink-flap: #E4B5BC;
+      --light-pink-top: #F7D8DD;
+      --butter-cream: #F7E5C0;
+      --butter-cream-flap: #E9D3A6;
+      --butter-cream-top: #FBEED2;
+      --soft-sage: #A9B68E;
+      --soft-sage-flap: #98A67C;
+      --soft-sage-top: #BCC8A3;
+      --warm-beige: #CBB299;
+      --warm-beige-flap: #BCA084;
+      --warm-beige-top: #DAC4AE;
+      --dusty-teal: #739698;
+      --dusty-teal-flap: #628587;
+      --dusty-teal-top: #87A9AB;
+      --ink-espresso: #3D342E;
+      --ink-muted: #6A5C52;
+      --card-ivory: #FFFDF9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-espresso);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 8% 10%, rgba(241, 200, 206, 0.38) 0%, transparent 34%),
+        radial-gradient(circle at 92% 12%, rgba(169, 182, 142, 0.34) 0%, transparent 36%),
+        radial-gradient(circle at 85% 88%, rgba(115, 150, 152, 0.24) 0%, transparent 38%),
+        radial-gradient(circle at 15% 86%, rgba(247, 229, 192, 0.55) 0%, transparent 36%);
+    }
+
+    .font-calligraphy {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+    }
+
+    .font-classic {
+      font-family: 'Amiri', serif;
+    }
+
+    /* زخرفة خطية رقيقة تفصل العناوين بأناقة */
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--warm-beige);
+    }
+
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: "";
+      height: 1px;
+      width: 68px;
+      background: linear-gradient(90deg, transparent, var(--warm-beige), transparent);
+    }
+
+    /* تصميم الظرف التفاعلي لكل طالبة */
+    .envelope-card {
+      position: relative;
+      height: 182px;
+      border-radius: 20px;
+      background-color: var(--env-base);
+      border: 1.5px solid rgba(255, 253, 249, 0.85);
+      box-shadow:
+        0 10px 24px -8px rgba(61, 52, 46, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      overflow: hidden;
+      perspective: 900px;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 18px 32px -10px rgba(61, 52, 46, 0.22);
+    }
+
+    .envelope-card:active {
+      transform: scale(0.98);
+    }
+
+    /* غطاء الظرف العلوي */
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 98px;
+      background-color: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 20;
+      filter: drop-shadow(0 3px 4px rgba(61, 52, 46, 0.12));
+    }
+
+    .envelope-card:hover .env-flap {
+      transform: rotateX(28deg);
+    }
+
+    .envelope-card.is-opening .env-flap {
+      transform: rotateX(180deg);
+      z-index: 5;
+    }
+
+    /* البطاقة الداخلية للظرف */
+    .env-inner-paper {
+      position: absolute;
+      top: 18px;
+      left: 10%;
+      width: 80%;
+      height: 112px;
+      background: var(--card-ivory);
+      border-radius: 12px;
+      z-index: 10;
+      transition: transform 0.42s ease;
+      box-shadow: 0 2px 8px rgba(61, 52, 46, 0.08);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10px;
+    }
+
+    .envelope-card:hover .env-inner-paper {
+      transform: translateY(-7px);
+    }
+
+    .envelope-card.is-opening .env-inner-paper {
+      transform: translateY(-28px);
+    }
+
+    /* الجيب الأمامي للظرف */
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--env-pocket-top) 0%, var(--env-base) 100%);
+      clip-path: polygon(0 12%, 50% 54%, 100% 12%, 100% 100%, 0 100%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 12px 14px 12px;
+    }
+
+    /* الختم الدائري في منتصف الظرف */
+    .env-seal {
+      position: absolute;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFFDF9, #CBB299);
+      border: 2px solid rgba(255, 253, 249, 0.92);
+      box-shadow: 0 4px 10px rgba(61, 52, 46, 0.18);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-espresso);
+      transition: transform 0.3s ease, opacity 0.28s ease;
+    }
+
+    .envelope-card.is-opening .env-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.4);
+    }
+
+    /* شارة اسم الطالبة */
+    .student-name-badge {
+      background: rgba(255, 253, 249, 0.96);
+      color: var(--ink-espresso);
+      border: 1px solid rgba(203, 178, 153, 0.8);
+      box-shadow: 0 4px 12px rgba(61, 52, 46, 0.08);
+      width: 100%;
+      text-align: center;
+      border-radius: 13px;
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      line-height: 1.35;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card-in {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    @keyframes certificateReveal {
+      from {
+        opacity: 0;
+        transform: scale(0.93) translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-cert-reveal {
+      animation: certificateReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* تنسيق الطباعة / حفظ PDF لصفحة واحدة مرتبة */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #certificateModal {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #certificateBox {
+        box-shadow: none !important;
+        border: 3px double #CBB299 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#F1C8CE] selection:text-[#3D342E]">
+
+  <!-- الحاوية الرئيسية للصفحة -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-11 no-print">
+
+    <!-- ترويسة المدرسة والهوية الإدارية والتعليمية بخط عربي أنيق -->
+    <header class="text-center mb-8 sm:mb-10">
+      <div class="mx-auto max-w-3xl bg-[#FFFDF9]/92 backdrop-blur-md rounded-[28px] px-6 sm:px-10 py-7 sm:py-9 shadow-[0_14px_34px_-14px_rgba(61,52,46,0.14)] border border-[#CBB299]/70 relative overflow-hidden">
+
+        <!-- شريط علوي ربيعي رقيق -->
+        <div class="absolute top-0 inset-x-0 h-2 flex">
+          <div class="flex-1 bg-[#F1C8CE]"></div>
+          <div class="flex-1 bg-[#F7E5C0]"></div>
+          <div class="flex-1 bg-[#A9B68E]"></div>
+          <div class="flex-1 bg-[#CBB299]"></div>
+          <div class="flex-1 bg-[#739698]"></div>
+        </div>
+
+        <p class="text-xs sm:text-sm font-extrabold tracking-wide text-[#739698] mb-1.5">
+          احتفاءً بالالتزام والانضباط المدرسي
+        </p>
+
+        <!-- اسم المدرسة بخط رقعة عربي مميز -->
+        <h1 class="font-calligraphy text-4xl sm:text-6xl font-bold text-[#3D342E] leading-snug">
+          مدرسة ثانويه جحا
+        </h1>
+
+        <div class="ornament-divider my-3">
+          <span class="font-classic text-lg sm:text-xl font-bold text-[#739698]">
+            تكريم الطالبات المنضبطات بالحضور
+          </span>
+        </div>
+
+        <!-- بيانات مديرة المدرسة ومعلمة المادة بتنسيق أنيق ومتوازن -->
+        <div class="mt-4 pt-4 border-t border-dashed border-[#CBB299]/80 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-sm sm:text-base">
+          <div class="bg-[#FAF7F2] border border-[#CBB299]/75 rounded-2xl px-4 py-2.5 flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#A9B68E] shrink-0"></span>
+            <span class="text-[#6A5C52] font-bold">مديرة المدرسة :</span>
+            <span class="font-classic text-lg sm:text-xl font-bold text-[#3D342E]">فاطمه عطيف</span>
+          </div>
+
+          <div class="bg-[#FAF7F2] border border-[#F1C8CE] rounded-2xl px-4 py-2.5 flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F1C8CE] shrink-0"></span>
+            <span class="text-[#6A5C52] font-bold">معلمة المادة :</span>
+            <span class="font-classic text-lg sm:text-xl font-bold text-[#3D342E]">نوره عطيف</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- الخطوة 1: اختيار الصف الدراسي -->
+    <section aria-label="اختيار الصف الدراسي" class="bg-[#FFFDF9]/88 backdrop-blur-sm rounded-[26px] p-5 sm:p-7 shadow-[0_10px_28px_-14px_rgba(61,52,46,0.12)] border border-[#CBB299]/65 mb-8">
+      <div class="text-center mb-5">
+        <span class="inline-block text-xs font-extrabold bg-[#F7E5C0] text-[#3D342E] border border-[#CBB299] px-3.5 py-1 rounded-full mb-2.5">
+          الخطوة الأولى
+        </span>
+        <h2 class="text-base sm:text-xl font-extrabold text-[#3D342E] leading-relaxed">
+          اختاري صفكِ الدراسي، واكتشفي شهادة تميّزكِ بكل فخر واعتزاز
+        </h2>
+      </div>
+
+      <!-- أزرار الفصول بأسمائها فقط دون أي أرقام -->
+      <div id="classSelector" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-3xl mx-auto">
+        <button
+          type="button"
+          data-class="أول ثانوي أ"
+          class="class-tab py-3.5 px-5 rounded-2xl font-extrabold text-base sm:text-lg border-2 transition-all duration-200 cursor-pointer flex items-center justify-center"
+        >
+          أول ثانوي أ
+        </button>
+
+        <button
+          type="button"
+          data-class="أول ثانوي ب"
+          class="class-tab py-3.5 px-5 rounded-2xl font-extrabold text-base sm:text-lg border-2 transition-all duration-200 cursor-pointer flex items-center justify-center"
+        >
+          أول ثانوي ب
+        </button>
+
+        <button
+          type="button"
+          data-class="أول ثانوي ج"
+          class="class-tab py-3.5 px-5 rounded-2xl font-extrabold text-base sm:text-lg border-2 transition-all duration-200 cursor-pointer flex items-center justify-center"
+        >
+          أول ثانوي ج
+        </button>
+      </div>
+    </section>
+
+    <!-- الخطوة 2: شبكة الأظرف المباشرة بأسماء طالبات الصف -->
+    <section aria-label="أظرف طالبات الصف">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 px-1">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#739698] inline-block"></span>
+          <h2 id="currentClassHeading" class="text-lg sm:text-2xl font-extrabold text-[#3D342E]">
+            طالبات أول ثانوي أ
+          </h2>
+        </div>
+
+        <!-- مربع بحث سريع اختياري لتسهيل إيجاد الاسم داخل الصف -->
+        <div class="relative w-full sm:w-64">
+          <input
+            type="search"
+            id="studentSearchInput"
+            placeholder="ابحثي عن اسمكِ في الصف..."
+            aria-label="ابحثي عن اسمكِ في الصف"
+            class="w-full bg-[#FFFDF9] text-[#3D342E] placeholder-[#6A5C52]/70 text-sm font-bold rounded-2xl border border-[#CBB299]/80 py-2.5 pr-4 pl-9 focus:outline-none focus:border-[#739698] transition"
+          />
+          <svg
+            class="w-4 h-4 text-[#6A5C52] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- حاوية الأظرف -->
+      <div id="envelopesContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <!-- تُنشأ الأظرف ديناميكياً عبر JavaScript -->
+      </div>
+
+      <!-- رسالة عند عدم تطابق البحث -->
+      <div id="emptySearchState" class="hidden text-center bg-[#FFFDF9] border border-[#CBB299]/75 rounded-3xl p-8 mt-4">
+        <p class="font-bold text-[#3D342E] text-base sm:text-lg mb-2">
+          لم يتم العثور على اسم مطابق في هذا الصف
+        </p>
+        <button
+          type="button"
+          id="resetSearchBtn"
+          class="mt-1 inline-flex items-center gap-1.5 bg-[#F7E5C0] hover:bg-[#FBEED2] text-[#3D342E] font-extrabold text-sm px-4 py-2 rounded-full border border-[#CBB299] cursor-pointer transition"
+        >
+          إظهار جميع طالبات الصف
+        </button>
+      </div>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer class="mt-12 pt-5 border-t border-[#CBB299]/50 text-center text-xs sm:text-sm font-bold text-[#6A5C52]">
+      <span class="font-calligraphy text-lg text-[#3D342E]">مدرسة ثانويه جحا</span>
+      <span class="mx-2 text-[#CBB299]">•</span>
+      <span>مديرة المدرسة : فاطمه عطيف</span>
+      <span class="mx-2 text-[#CBB299]">•</span>
+      <span>معلمة المادة : نوره عطيف</span>
+    </footer>
+  </div>
+
+  <!-- الخطوة 3: نافذة شهادة الشكر والتقدير المنبثقة -->
+  <div
+    id="certificateModal"
+    class="hidden fixed inset-0 z-50 bg-[#3D342E]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="certTitle"
+  >
+    <div class="w-full max-w-2xl my-auto">
+
+      <!-- بطاقة الشهادة -->
+      <div
+        id="certificateBox"
+        class="animate-cert-reveal bg-[#FFFDF9] rounded-[28px] shadow-2xl border-4 border-[#CBB299] p-6 sm:p-10 relative overflow-hidden"
+      >
+        <!-- شريط علوي باللوحة الربيعية -->
+        <div class="absolute top-0 inset-x-0 h-3 flex">
+          <div class="flex-1 bg-[#F1C8CE]"></div>
+          <div class="flex-1 bg-[#F7E5C0]"></div>
+          <div class="flex-1 bg-[#A9B68E]"></div>
+          <div class="flex-1 bg-[#CBB299]"></div>
+          <div class="flex-1 bg-[#739698]"></div>
+        </div>
+
+        <!-- ترويسة الشهادة -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 border-b-2 border-dashed border-[#CBB299]/80 pb-4 mb-6 pt-1">
+          <div class="text-center sm:text-right">
+            <p class="font-calligraphy text-2xl sm:text-3xl font-bold text-[#3D342E]">مدرسة ثانويه جحا</p>
+            <p class="text-xs sm:text-sm font-bold text-[#739698]">تكريم الطالبات المنضبطات بالحضور</p>
+          </div>
+          <span
+            id="certClassBadge"
+            class="bg-[#F7E5C0] text-[#3D342E] border border-[#CBB299] font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full"
+          >
+            أول ثانوي أ
+          </span>
+        </div>
+
+        <!-- عنوان الشهادة واسم الطالبة -->
+        <div class="text-center mb-6">
+          <div class="inline-block bg-[#FAF7F2] border border-[#CBB299] px-7 py-2 rounded-2xl mb-4">
+            <h3 id="certTitle" class="font-calligraphy text-3xl sm:text-4xl font-bold text-[#3D342E]">
+              شهادة شكر وتقدير
+            </h3>
+          </div>
+
+          <p class="text-lg sm:text-2xl font-extrabold text-[#3D342E]">
+            للطالبة :
+            <span
+              id="certStudentName"
+              class="font-classic text-2xl sm:text-4xl font-bold text-[#739698] underline decoration-[#F1C8CE] decoration-4 underline-offset-8"
+            >
+              اسم الطالبه
+            </span>
+          </p>
+        </div>
+
+        <!-- نص الشهادة المعتمد حرفياً -->
+        <div class="bg-[#FAF7F2] rounded-2xl p-6 sm:p-8 border border-[#CBB299]/70 mb-7 text-center space-y-3.5 text-[#3D342E] text-base sm:text-xl leading-loose font-bold">
+          <p>
+            كنتِ مثالًا للطالبة المسؤولة التي تدرك أن النجاح يبدأ بالانضباط، وأن التفوق لا يتحقق إلا بالحرص والمثابرة.
+          </p>
+          <p>
+            شكرًا لكِ على هذا الالتزام المشرّف، فأنتِ تستحقين التقدير، وحضوركِ الدائم دليل على اهتمامكِ بعلمكِ ومستقبلكِ.
+          </p>
+          <p class="text-[#739698] font-extrabold pt-1">
+            دام تميزكِ، ودام حضوركِ عنوانًا لنجاحكِ.
+          </p>
+          <p class="pt-2 text-xl sm:text-2xl font-classic font-bold text-[#3D342E]">
+            معلمتكِ: نوره عطيف
+          </p>
+        </div>
+
+        <!-- بيانات مديرة المدرسة ومعلمة المادة أسفل الشهادة -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#A9B68E]/25 border border-[#A9B68E] rounded-2xl px-5 py-3.5 text-sm sm:text-base font-extrabold text-[#3D342E]">
+          <span>مديرة المدرسة : فاطمه عطيف</span>
+          <span>معلمة المادة : نوره عطيف</span>
+        </div>
+
+        <!-- شريط سفلي باللوحة الربيعية -->
+        <div class="absolute bottom-0 inset-x-0 h-2.5 flex">
+          <div class="flex-1 bg-[#739698]"></div>
+          <div class="flex-1 bg-[#CBB299]"></div>
+          <div class="flex-1 bg-[#A9B68E]"></div>
+          <div class="flex-1 bg-[#F7E5C0]"></div>
+          <div class="flex-1 bg-[#F1C8CE]"></div>
+        </div>
+      </div>
+
+      <!-- أزرار الطباعة/حفظ PDF والعودة للأظرف -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3 no-print">
+        <button
+          type="button"
+          id="printCertBtn"
+          class="inline-flex items-center gap-2 bg-[#739698] hover:bg-[#628587] text-[#FFFDF9] font-extrabold py-3 px-6 rounded-full shadow-md transition transform hover:-translate-y-0.5 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+            />
+          </svg>
+          <span>طباعة / حفظ PDF</span>
+        </button>
+
+        <button
+          type="button"
+          id="backToEnvelopesBtn"
+          class="inline-flex items-center gap-2 bg-[#FFFDF9] hover:bg-[#F7E5C0] text-[#3D342E] border-2 border-[#CBB299] font-extrabold py-3 px-6 rounded-full shadow-md transition transform hover:-translate-y-0.5 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+          <span>العودة للأظرف</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // قوائم الطالبات الدقيقة حسب الفصول الثلاثة (52 طالبة)
+    const studentsByClass = {
+      "أول ثانوي أ": [
+        "أرجوان علي حكمي",
+        "الجوهرة موسى خال",
+        "الهنوف محمد حرملي",
+        "ألين طلال محجب",
+        "ألين محمد جاري",
+        "تالين علي فقيهي",
+        "جنان فيصل مجممي",
+        "جنى حمد قحم",
+        "رغد محمد حكمي",
+        "رفيف حسين كريري",
+        "ريتال ماجد كريري",
+        "شموخ طارق مجممي",
+        "لارا غازي حلوي",
+        "لتين بدر جاري",
+        "ليان علي حكمي",
+        "ليلاس حسين كريري",
+        "ندى موسى مجممي",
+        "هاجر علي مباركي",
+        "وريف يوسف مجممي"
+      ],
+      "أول ثانوي ب": [
+        "الخنساء احمد مسرحي",
+        "جيداء يحيى حكمي",
+        "حلا علي كريري",
+        "ذكرى أحمد مجممي",
+        "رهف حمد حرملي",
+        "ريما بوحي كريري",
+        "رؤى جبريل حلوي",
+        "سمر ابراهيم حلوي",
+        "فاطمه احمد كريري",
+        "فاطمه يحيى كريري",
+        "ليان احمد مجممي",
+        "مريم حسين كريري",
+        "منال محمد مجممي",
+        "مها حمد حرملي",
+        "يسرى أحمد مجممي",
+        "هاجر محمد خواري"
+      ],
+      "أول ثانوي ج": [
+        "اصايل يحيى عطيف",
+        "العنود حسن عطيف",
+        "اماني ابراهيم عطيف",
+        "بشرى محمد كديش",
+        "تالين على عطيف",
+        "جنى عصام عطيف",
+        "راما عواجي عطيف",
+        "رغد سعد الأحمري",
+        "رند محمد عطيف",
+        "رنيم طاهر ازيبي",
+        "رهف محمد عطيف",
+        "ساندي عبد الله عطيف",
+        "سديم ناصر كديش",
+        "شوق شماخ مجممي",
+        "غاده عبده عطيف",
+        "غلا محمد ازيبي",
+        "فاطمه عبد الوهاب عطيف"
+      ]
+    };
+
+    // درجات الأظرف المستوحاة من لوحة ألوان الربيع الخمسة
+    const envelopeThemes = [
+      { base: "#F1C8CE", flap: "#E4B5BC", pocketTop: "#F7D8DD" }, // Light Pink
+      { base: "#F7E5C0", flap: "#E9D3A6", pocketTop: "#FBEED2" }, // Butter Cream
+      { base: "#A9B68E", flap: "#98A67C", pocketTop: "#BCC8A3" }, // Soft Sage
+      { base: "#CBB299", flap: "#BCA084", pocketTop: "#DAC4AE" }, // Warm Beige
+      { base: "#739698", flap: "#628587", pocketTop: "#87A9AB" }  // Dusty Teal
+    ];
+
+    // تنسيق أزرار اختيار الصف
+    const tabStyles = {
+      "أول ثانوي أ": { activeBg: "#F1C8CE", border: "#E4B5BC" },
+      "أول ثانوي ب": { activeBg: "#F7E5C0", border: "#E9D3A6" },
+      "أول ثانوي ج": { activeBg: "#A9B68E", border: "#98A67C" }
+    };
+
+    let selectedClass = "أول ثانوي أ";
+    let searchQuery = "";
+
+    const classTabs = document.querySelectorAll(".class-tab");
+    const envelopesContainer = document.getElementById("envelopesContainer");
+    const currentClassHeading = document.getElementById("currentClassHeading");
+    const studentSearchInput = document.getElementById("studentSearchInput");
+    const emptySearchState = document.getElementById("emptySearchState");
+    const resetSearchBtn = document.getElementById("resetSearchBtn");
+
+    const certificateModal = document.getElementById("certificateModal");
+    const certStudentName = document.getElementById("certStudentName");
+    const certClassBadge = document.getElementById("certClassBadge");
+    const printCertBtn = document.getElementById("printCertBtn");
+    const backToEnvelopesBtn = document.getElementById("backToEnvelopesBtn");
+
+    // تطبيع النص العربي لتسهيل البحث الدقيق
+    function normalizeArabic(text) {
+      return (text || "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    // تحديث مظهر أزرار الصفوف
+    function renderClassTabs() {
+      classTabs.forEach((tab) => {
+        const cls = tab.getAttribute("data-class");
+        const cfg = tabStyles[cls];
+        if (cls === selectedClass) {
+          tab.style.backgroundColor = cfg.activeBg;
+          tab.style.borderColor = "#3D342E";
+          tab.style.color = "#3D342E";
+          tab.classList.add("shadow-md", "scale-[1.02]");
+        } else {
+          tab.style.backgroundColor = "#FAF7F2";
+          tab.style.borderColor = cfg.border;
+          tab.style.color = "#3D342E";
+          tab.classList.remove("shadow-md", "scale-[1.02]");
+        }
+      });
+    }
+
+    // إطلاق قصاصات ربيعية هادئة عند فتح الظرف
+    function launchSpringConfetti() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 72,
+          spread: 72,
+          origin: { y: 0.62 },
+          colors: ["#F1C8CE", "#F7E5C0", "#A9B68E", "#CBB299", "#739698"]
+        });
+      }
+    }
+
+    // عرض نافذة الشهادة باسم الطالبة وصفها
+    function openCertificateModal(studentName, className) {
+      certStudentName.textContent = studentName;
+      certClassBadge.textContent = className;
+      certificateModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    // إغلاق نافذة الشهادة
+    function closeCertificateModal() {
+      certificateModal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // رسم شبكة الأظرف مباشرة للصف المختار
+    function renderEnvelopes() {
+      const roster = studentsByClass[selectedClass] || [];
+      const normalizedQuery = normalizeArabic(searchQuery);
+
+      const filtered = normalizedQuery
+        ? roster.filter((name) => normalizeArabic(name).includes(normalizedQuery))
+        : roster;
+
+      currentClassHeading.textContent = `طالبات ${selectedClass}`;
+      envelopesContainer.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptySearchState.classList.remove("hidden");
+        return;
+      }
+
+      emptySearchState.classList.add("hidden");
+
+      filtered.forEach((studentName, idx) => {
+        const theme = envelopeThemes[idx % envelopeThemes.length];
+        const card = document.createElement("div");
+        card.className = "envelope-card animate-card-in";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `افتحي ظرف ${studentName}`);
+        card.style.animationDelay = `${Math.min(idx * 0.03, 0.36)}s`;
+        card.style.setProperty("--env-base", theme.base);
+        card.style.setProperty("--env-flap", theme.flap);
+        card.style.setProperty("--env-pocket-top", theme.pocketTop);
+
+        card.innerHTML = `
+          <div class="env-flap"></div>
+          <div class="env-inner-paper">
+            <span class="text-[11px] font-bold text-[#6A5C52]">شهادة شكر وتقدير</span>
+          </div>
+          <div class="env-seal">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+          <div class="env-pocket">
+            <div class="student-name-badge">${studentName}</div>
+          </div>
+        `;
+
+        const handleOpen = () => {
+          if (card.classList.contains("is-opening")) return;
+          card.classList.add("is-opening");
+          launchSpringConfetti();
+          setTimeout(() => {
+            openCertificateModal(studentName, selectedClass);
+            card.classList.remove("is-opening");
+          }, 380);
+        };
+
+        card.addEventListener("click", handleOpen);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpen();
+          }
+        });
+
+        envelopesContainer.appendChild(card);
+      });
+    }
+
+    // أحداث أزرار الصفوف
+    classTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        selectedClass = tab.getAttribute("data-class");
+        renderClassTabs();
+        renderEnvelopes();
+      });
+    });
+
+    // أحداث البحث وإعادة الضبط
+    studentSearchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderEnvelopes();
+    });
+
+    resetSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      studentSearchInput.value = "";
+      renderEnvelopes();
+    });
+
+    // أحداث نافذة الشهادة
+    printCertBtn.addEventListener("click", () => {
+      try {
+        window.print();
+      } catch (err) {
+        console.warn("تعذر فتح نافذة الطباعة:", err);
+      }
+    });
+
+    backToEnvelopesBtn.addEventListener("click", closeCertificateModal);
+
+    certificateModal.addEventListener("click", (e) => {
+      if (e.target === certificateModal) {
+        closeCertificateModal();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !certificateModal.classList.contains("hidden")) {
+        closeCertificateModal();
+      }
+    });
+
+    // التشغيل الأولي للصفحة
+    renderClassTabs();
+    renderEnvelopes();
+  </script>
+</body>
+</html>
